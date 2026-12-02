@@ -681,6 +681,12 @@ button { color: inherit; }
   --lyrics-next-scale: .89;
   --lyrics-next-opacity: .26;
   --lyrics-next-blur: 4.5px;
+  --lyrics-previous-far-scale: .79;
+  --lyrics-previous-far-opacity: .16;
+  --lyrics-previous-far-blur: 7px;
+  --lyrics-next-far-scale: .79;
+  --lyrics-next-far-opacity: .16;
+  --lyrics-next-far-blur: 7px;
   --lyrics-far-opacity: .16;
   --previous-near-distance: 80px;
   --previous-far-distance: 150px;
@@ -725,9 +731,9 @@ button { color: inherit; }
 }
 .mom-lyrics-line--previous-far {
   z-index: 1;
-  opacity: var(--lyrics-far-opacity);
-  filter: blur(7px);
-  transform: translate3d(0, calc(-50% - var(--previous-far-distance) - var(--lyrics-shift)), 0) scale(.79);
+  opacity: var(--lyrics-previous-far-opacity);
+  filter: blur(var(--lyrics-previous-far-blur));
+  transform: translate3d(0, calc(-50% - var(--previous-far-distance) - var(--lyrics-shift)), 0) scale(var(--lyrics-previous-far-scale));
 }
 .mom-lyrics-line--next-near {
   z-index: 2;
@@ -737,9 +743,9 @@ button { color: inherit; }
 }
 .mom-lyrics-line--next-far {
   z-index: 1;
-  opacity: var(--lyrics-far-opacity);
-  filter: blur(7px);
-  transform: translate3d(0, calc(-50% + var(--next-far-distance) - var(--lyrics-shift)), 0) scale(.79);
+  opacity: var(--lyrics-next-far-opacity);
+  filter: blur(var(--lyrics-next-far-blur));
+  transform: translate3d(0, calc(-50% + var(--next-far-distance) - var(--lyrics-shift)), 0) scale(var(--lyrics-next-far-scale));
 }
 .mom-lyrics-stage[data-playing="true"] .mom-lyrics-line { will-change: transform, opacity, filter; }
 .mom-lyrics-stage[data-playing="false"] .mom-lyrics-line { will-change: auto; }

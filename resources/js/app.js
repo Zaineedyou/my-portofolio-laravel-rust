@@ -107,65 +107,90 @@
   const cueAt = (t) => { let lo=0,hi=lyrics.length-1,res=-1; while(lo<=hi){const m=(lo+hi)>>1; if(lyrics[m].start<=t){res=m;lo=m+1;} else hi=m-1;} return res; };
   const wordAt = (i,t) => { const ws=lyrics[i]?.words; if(!ws?.length) return -1; let lo=0,hi=ws.length-1; while(lo<=hi){const m=(lo+hi)>>1,w=ws[m]; if(t<w.start) hi=m-1; else if(t>=w.end) lo=m+1; else return m;} return -1; };
   const SCROLL_SECONDS = 0.55;
-  let activeCue = -1, renderedCue = -2, wordNodes = [], activeWord = -1, raf = 0, scrollStartedAt = null;
+  let activeCue = -1, renderedCue = -2, wordNodes = [], raf = 0, scrollStartedAt = null;
   const setWord = (node, state, p=0) => { if(!node) return; const cls=`mom-lyric-word--${state}`; if(!node.classList.contains(cls)){ node.classList.remove('mom-lyric-word--active','mom-lyric-word--past','mom-lyric-word--future'); node.classList.add(cls);} const pop=state==='active'?Math.sin(Math.PI*p):0; node.style.setProperty('--lyric-word-sweep', `${(p*100).toFixed(1)}%`); node.style.setProperty('--lyric-word-scale',(1+pop*0.11).toFixed(3)); };
-  const syncWords = (line, t, force=false, cue=activeCue) => {
-    if (!line?.words?.length) { activeWord = -1; return; }
-    const wi = wordAt(cue, t);
-    if (force) {
-      line.words.forEach((w,i)=>{ const st=t>=w.end?'past':t>=w.start?'active':'future'; const p=st==='active'?clamp((t-w.start)/Math.max(.045,w.end-w.start)):st==='past'?1:0; setWord(wordNodes[i],st,p); });
-      activeWord = wi;
-      return;
-    }
-    if (wi !== activeWord) {
-      if (activeWord >= 0) { const pw=line.words[activeWord]; setWord(wordNodes[activeWord], t>=pw.end?'past':'future', t>=pw.end?1:0); }
-      if (wi >= 0) { const w=line.words[wi]; setWord(wordNodes[wi],'active',clamp((t-w.start)/Math.max(.045,w.end-w.start))); }
-      activeWord = wi;
-    }
-    if (wi >= 0) { const w=line.words[wi]; setWord(wordNodes[wi],'active',clamp((t-w.start)/Math.max(.045,w.end-w.start))); }
+  const paintWords = (nodes, line, t) => {
+    if (!line?.words?.length) return;
+    line.words.forEach((w,i)=>{
+      const st = t>=w.end?'past':t>=w.start?'active':'future';
+      const p = st==='active'?clamp((t-w.start)/Math.max(.045,w.end-w.start)):st==='past'?1:0;
+      setWord(nodes[i], st, p);
+    });
   };
   const applyConveyor = (progress) => {
     const p = clamp(progress); const eased=p*p*(3-2*p); const pr=p*0.24+eased*0.76;
+    const l = (a,b) => a+(b-a)*pr;
     const nn = parseFloat(getComputedStyle(center).getPropertyValue('--next-near-distance'))||72;
     center.style.setProperty('--lyrics-shift', `${(nn*pr).toFixed(2)}px`);
-    center.style.setProperty('--lyrics-current-scale',(1.12-pr*0.12).toFixed(3));
-    center.style.setProperty('--lyrics-current-opacity',(1-pr*0.45).toFixed(3));
-    center.style.setProperty('--lyrics-current-blur',`${(pr*2.2).toFixed(2)}px`);
-    center.style.setProperty('--lyrics-next-scale',(0.89+pr*0.23).toFixed(3));
-    center.style.setProperty('--lyrics-next-opacity',(0.26+pr*0.74).toFixed(3));
-    center.style.setProperty('--lyrics-next-blur',`${(4.5*(1-pr)).toFixed(2)}px`);
+    center.style.setProperty('--lyrics-current-scale',l(1.12,.91).toFixed(3));
+    center.style.setProperty('--lyrics-current-opacity',l(1,.42).toFixed(3));
+    center.style.setProperty('--lyrics-current-blur',`${l(0,3.6).toFixed(2)}px`);
+    center.style.setProperty('--lyrics-previous-scale',l(.91,.79).toFixed(3));
+    center.style.setProperty('--lyrics-previous-opacity',l(.42,.16).toFixed(3));
+    center.style.setProperty('--lyrics-previous-blur',`${l(3.6,7).toFixed(2)}px`);
+    center.style.setProperty('--lyrics-next-scale',l(.89,1.12).toFixed(3));
+    center.style.setProperty('--lyrics-next-opacity',l(.26,1).toFixed(3));
+    center.style.setProperty('--lyrics-next-blur',`${l(4.5,0).toFixed(2)}px`);
+    center.style.setProperty('--lyrics-next-far-scale',l(.79,.89).toFixed(3));
+    center.style.setProperty('--lyrics-next-far-opacity',l(.16,.26).toFixed(3));
+    center.style.setProperty('--lyrics-next-far-blur',`${l(7,4.5).toFixed(2)}px`);
+  };
+  const lineMarkup = (line, cls, key, state='past') => {
+    const body = line ? line.words.map((w,i)=>`<span class="mom-lyric-word mom-lyric-word--${state}" data-i="${i}">${w.text}</span>`).join('') : '';
+    return `<p class="mom-lyrics-line ${cls}" aria-hidden="true" data-k="${key}">${body}</p>`;
+  };
+  const measureConveyor = () => {
+    const curEl = center.querySelector('[data-k="cur"]');
+    if(!curEl) return;
+    const ch = curEl.offsetHeight; const gap = Math.max(9, Math.min(18, center.clientHeight*0.055));
+    const h = k => center.querySelector(`[data-k="${k}"]`)?.offsetHeight || 0;
+    const pn = ch/2+gap+h('pn')/2, nn = ch/2+gap+h('nn')/2;
+    center.style.setProperty('--previous-near-distance', `${pn}px`);
+    center.style.setProperty('--next-near-distance', `${nn}px`);
+    center.style.setProperty('--previous-far-distance', `${pn+h('pn')/2+gap+h('pf')/2}px`);
+    center.style.setProperty('--next-far-distance', `${nn+h('nn')/2+gap+h('nf')/2}px`);
   };
   const renderLyrics = (idx) => {
-    renderedCue = idx; activeWord = -1; wordNodes = [];
+    renderedCue = idx; wordNodes = [];
     const line = lyrics[idx]; const prev1=lyrics[idx-1], prev2=lyrics[idx-2], next1=lyrics[idx+1], next2=lyrics[idx+2];
-    const mk = (c, key, txt, aria=true) => `<p class="mom-lyrics-line ${c}" ${aria?'aria-hidden="true"':''} data-k="${key}">${txt}</p>`;
     let html = '';
-    if(prev2) html += mk('mom-lyrics-line--previous-far','pf',prev2.text);
-    if(prev1) html += mk('mom-lyrics-line--previous-near','pn',prev1.text);
-    if(line) {
-      const words=line.words.map((w,i)=>`<span class="mom-lyric-word mom-lyric-word--future" data-i="${i}">${w.text}</span>`).join('');
-      html += `<p class="mom-lyrics-line mom-lyrics-line--current" aria-hidden="true" data-k="cur">${words}</p>`;
-    } else {
-      html += `<p class="mom-lyrics-line mom-lyrics-line--current mom-lyrics-line--intro" aria-hidden="true" data-k="cur">A song, a memory, a love that stays.</p>`;
-    }
-    if(next1) html += mk('mom-lyrics-line--next-near','nn',next1.text);
-    if(next2) html += mk('mom-lyrics-line--next-far','nf',next2.text);
+    if(prev2) html += lineMarkup(prev2,'mom-lyrics-line--previous-far','pf');
+    if(prev1) html += lineMarkup(prev1,'mom-lyrics-line--previous-near','pn');
+    if(line) html += lineMarkup(line,'mom-lyrics-line--current','cur','future');
+    else html += `<p class="mom-lyrics-line mom-lyrics-line--current mom-lyrics-line--intro" aria-hidden="true" data-k="cur">A song, a memory, a love that stays.</p>`;
+    if(next1) html += lineMarkup(next1,'mom-lyrics-line--next-near','nn','future');
+    if(next2) html += lineMarkup(next2,'mom-lyrics-line--next-far','nf','future');
     center.innerHTML = html;
-    wordNodes = $$('.mom-lyric-word', center);
+    wordNodes = $$('.mom-lyrics-line--current .mom-lyric-word', center);
+    paintWords(wordNodes, line, audio.currentTime);
     center.style.setProperty('--lyrics-shift','0px');
     applyConveyor(0);
-    requestAnimationFrame(() => {
-      const curEl = center.querySelector('[data-k="cur"]');
-      if(!curEl) return;
-      const ch = curEl.offsetHeight; const gap = Math.max(9, Math.min(18, center.clientHeight*0.055));
-      const h = k => center.querySelector(`[data-k="${k}"]`)?.offsetHeight || 0;
-      const pn = ch/2+gap+h('pn')/2, nn = ch/2+gap+h('nn')/2;
-      center.style.setProperty('--previous-near-distance', `${pn}px`);
-      center.style.setProperty('--next-near-distance', `${nn}px`);
-      center.style.setProperty('--previous-far-distance', `${pn+h('pn')/2+gap+h('pf')/2}px`);
-      center.style.setProperty('--next-far-distance', `${nn+h('nn')/2+gap+h('nf')/2}px`);
-      applyConveyor(0);
-    });
+    requestAnimationFrame(() => { measureConveyor(); applyConveyor(0); });
+  };
+  const paintIncoming = (t) => {
+    const incoming = center.querySelector('[data-k="nn"]');
+    if (incoming) paintWords($$('.mom-lyric-word', incoming), lyrics[activeCue], t);
+  };
+  const promoteLyrics = (idx, t) => {
+    const pf = center.querySelector('[data-k="pf"]');
+    const pn = center.querySelector('[data-k="pn"]');
+    const cur = center.querySelector('[data-k="cur"]');
+    const nn = center.querySelector('[data-k="nn"]');
+    const nf = center.querySelector('[data-k="nf"]');
+    const setRole = (el, cls, key) => { if(!el) return; el.className = `mom-lyrics-line ${cls}`; el.dataset.k = key; };
+    if (pf) pf.remove();
+    setRole(pn, 'mom-lyrics-line--previous-far', 'pf');
+    setRole(cur, 'mom-lyrics-line--previous-near', 'pn');
+    setRole(nn, 'mom-lyrics-line--current', 'cur');
+    setRole(nf, 'mom-lyrics-line--next-near', 'nn');
+    const next2 = lyrics[idx+2];
+    if (next2) center.insertAdjacentHTML('beforeend', lineMarkup(next2,'mom-lyrics-line--next-far','nf','future'));
+    renderedCue = idx;
+    wordNodes = $$('.mom-lyrics-line--current .mom-lyric-word', center);
+    center.style.setProperty('--lyrics-shift','0px');
+    measureConveyor();
+    applyConveyor(0);
+    paintWords(wordNodes, lyrics[idx], t);
   };
   const updateLyrics = (force=false) => {
     const t = audio.currentTime; const idx = cueAt(t);
@@ -173,7 +198,7 @@
       scrollStartedAt = null;
       activeCue = idx;
       if (renderedCue !== idx) renderLyrics(idx);
-      syncWords(lyrics[idx], t, true);
+      paintWords(wordNodes, lyrics[idx], t);
       applyConveyor(0);
       sr.textContent = lyrics[idx]?.text || 'The song is about to begin.';
     } else {
@@ -182,24 +207,24 @@
         sr.textContent = lyrics[idx]?.text || 'The song is about to begin.';
         if (renderedCue === idx - 1) {
           scrollStartedAt = t;
-          syncWords(lyrics[renderedCue], t, true, renderedCue);
+          paintWords(wordNodes, lyrics[renderedCue], t);
+          paintIncoming(t);
         } else {
           scrollStartedAt = null;
           renderLyrics(idx);
-          syncWords(lyrics[idx], t, true);
         }
       }
       if (scrollStartedAt !== null) {
         const p = clamp((t - scrollStartedAt) / SCROLL_SECONDS);
+        paintIncoming(t);
         applyConveyor(p);
         if (p >= 1) {
           const target = activeCue;
           scrollStartedAt = null;
-          renderLyrics(target);
-          syncWords(lyrics[target], t, true);
+          promoteLyrics(target, t);
         }
       } else if (renderedCue === idx) {
-        syncWords(lyrics[idx], t);
+        paintWords(wordNodes, lyrics[idx], t);
         applyConveyor(0);
       }
     }
