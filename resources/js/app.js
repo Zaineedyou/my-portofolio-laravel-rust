@@ -152,6 +152,8 @@
     if(next2) html += mk('mom-lyrics-line--next-far','nf',next2.text);
     center.innerHTML = html;
     wordNodes = $$('.mom-lyric-word', center);
+    center.style.setProperty('--lyrics-shift','0px');
+    applyConveyor(0);
     requestAnimationFrame(() => {
       const curEl = center.querySelector('[data-k="cur"]');
       if(!curEl) return;
