@@ -75,7 +75,7 @@
             <div class="project-heading-row"><h3>{{ project.title }}</h3><span class="project-date">{{ project.dates }}</span></div>
             <p class="project-description">{{ project.description }}</p>
             <ul class="technology-list" aria-label="Technologies used for {{ project.title }}">{% for t in project.technologies %}<li>{{ t }}</li>{% endfor %}</ul>
-            <div class="language-meter-slot" data-repo="{% for link in project.links %}{% if link.href.startswith('https://github.com/') %}{{ link.href }}{% endif %}{% endfor %}"><p class="language-meter-state" role="status">Reading GitHub languages…</p></div>
+            <div class="language-meter-slot" data-repo="{% for link in project.links %}{% if link.href is startingwith 'https://github.com/' %}{{ link.href }}{% endif %}{% endfor %}"><p class="language-meter-state" role="status">Reading GitHub languages…</p></div>
             <div class="project-links" aria-label="{{ project.title }} links">{% for link in project.links %}<a href="{{ link.href }}" target="_blank" rel="noreferrer">{{ link.type }}</a>{% endfor %}</div>
           </div>
         </article>
