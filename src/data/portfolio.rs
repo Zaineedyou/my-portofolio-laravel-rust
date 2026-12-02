@@ -12,7 +12,7 @@ pub struct Project {
     pub href: String,
     pub dates: String,
     pub active: bool,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "activeDevelopment", skip_serializing_if = "Option::is_none")]
     pub active_development: Option<bool>,
     pub description: String,
     pub technologies: Vec<String>,
