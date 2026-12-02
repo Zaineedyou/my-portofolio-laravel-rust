@@ -2,7 +2,7 @@
 
 ## Design read
 
-Developer portfolio for readers who want to inspect Zaineedyou's software, tools, and point of view. The visual language remains native CSS, now rendered through a Laravel Rust + Inertia + React frontend.
+Developer portfolio for readers who want to inspect Zaineedyou's software, tools, and point of view. The site is served by Laravel Rust, with content and templates rendered on the Rust side.
 
 ## Dials
 
@@ -20,12 +20,10 @@ The initial loading screen follows Claudia Ó Loki's boot card, swoosh, outlined
 
 Category filters, keyboard feedback, restrained hero motion, reduced-motion support, and mobile reflow remain.
 
-The About section, work heading, project entries, field notes, and closing section reveal once as they enter view. Project cards rise 72px and scale from 95% with a stagger; section headings and other blocks use a shorter 44px rise. Reduced-motion users see the content immediately without movement. Every project title uses the same type scale, including the lead card.
-
 ## Content constraints
 
 Project, technology, contact, summary, and field-note data remain the same content. The visual layer must not invent project claims, statistics, testimonials, links, or replacement political copy.
 
 ## For Mom
 
-The `#for-mom` route adds a quiet page using the same paper, Claudia fonts, sampled image accent, rounded corners, and visible offset shadows. The music card is an immersive, warm-dark lyric stage: current words glow in time with the bundled audio, adjacent lines ease in and out. Word-level timestamps come from the audio asset in `public/audio/Number One For Me-Maher Zain.ogg` and live in `resources/js/data/numberOneForMe.ts`. Play, pause, seek, the progress bar, and lyric highlighting share the same audio clock; reduced-motion preferences disable the ambient motion. The provided poem remains in its own rounded card.
+The `#for-mom` route adds a quiet page using the same paper, Claudia fonts, sampled image accent, rounded corners, and visible offset shadows. Word-level timestamps come from the audio asset in `public/audio/Number One For Me-Maher Zain.ogg`. Play, pause, seek, the progress bar, and lyric highlighting share the same audio clock. The provided poem remains in its own rounded card.

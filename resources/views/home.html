@@ -1,0 +1,117 @@
+<div id="home-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="top-nav">
+    <a class="site-mark" href="#top" aria-label="{{ portfolio.name }}, home">{{ portfolio.name }}</a>
+    <nav aria-label="Main navigation" class="nav-links">
+      <a href="#about">About</a>
+      <a href="#active-development">Active</a>
+      <a href="#work">Work</a>
+      <a href="#notes">Notes</a>
+      <a class="nav-for-mom" href="#for-mom">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z" /></svg>
+        <span>For Mom</span>
+      </a>
+      <a class="nav-github" href="{{ portfolio.contact.social.GitHub.url }}" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="content" class="page-wrap">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <svg class="hero-swoosh" viewBox="0 0 500 300" fill="none" aria-hidden="true" preserveAspectRatio="none"><path d="M-30 240C150 150 330 230 540 110" stroke="currentColor" strokeWidth="40" strokeLinecap="round" /></svg>
+      <div class="hero-copy">
+        <p class="eyebrow">Personal archive / {{ portfolio.location }}</p>
+        <h1 id="hero-title">I build software<br /><span>on Android.</span></h1>
+        <p class="hero-intro">I work on backend systems and developer tools using Termux.</p>
+        <div class="hero-actions"><a class="button button-primary" href="#work">See the work</a></div>
+      </div>
+      <figure class="hero-art">
+        <div class="hero-image-wrap"><img src="{{ portfolio.avatarUrl }}" alt="{{ portfolio.name }}" fetchpriority="high" /></div>
+        <figcaption><span>{{ portfolio.name }}</span><span>{{ portfolio.location }} / still building</span></figcaption>
+      </figure>
+      <div class="hero-foot" aria-hidden="true"><span>Code</span><span>Memory</span><span>Constraints</span><span>Criticism</span></div>
+    </section>
+
+    <section class="about-section section-block" id="about" aria-labelledby="about-title">
+      <div class="section-title"><p class="eyebrow">The person behind the commits</p><h2 id="about-title">About</h2></div>
+      <div class="about-copy">
+        <p class="about-role">{{ portfolio.description }}</p>
+        <p class="body-copy">{{ portfolio.summary }}</p>
+        <a class="location-link" href="{{ portfolio.locationLink }}" target="_blank" rel="noreferrer">Based in {{ portfolio.location }}</a>
+      </div>
+      <div class="skills-block">
+        <h3>Tools I keep close</h3>
+        <ul class="skill-list">{% for skill in portfolio.skills %}<li>{{ skill.name }}</li>{% endfor %}</ul>
+      </div>
+    </section>
+
+    {% set active = portfolio.projects | selectattr("activeDevelopment") | list %}
+    {% if active | length > 0 %}
+    <section class="active-development-section section-block" id="active-development" aria-labelledby="active-development-title">
+      <div class="section-title"><p class="eyebrow">Currently in progress</p><h2 id="active-development-title">Active<br /><span>development.</span></h2></div>
+      <div class="active-development-list">
+        {% for project in active %}
+        <article class="active-development-card">
+          <div class="active-development-copy">
+            <p class="active-development-status"><span aria-hidden="true"></span> In active development</p>
+            <h3>{{ project.title }}</h3>
+            <p class="active-development-description">{{ project.description }}</p>
+            <ul class="active-development-technologies" aria-label="Technologies used for {{ project.title }}">{% for t in project.technologies %}<li>{{ t }}</li>{% endfor %}</ul>
+          </div>
+          <div class="active-development-links">{% for link in project.links %}<a href="{{ link.href }}" target="_blank" rel="noreferrer">{% if link.type == "Source" %}View source{% else %}{{ link.type }}{% endif %}</a>{% endfor %}</div>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="work-section section-block" id="work" aria-labelledby="work-title">
+      <div class="section-title section-title--work"><p class="eyebrow">Things I built, broke, and kept</p><h2 id="work-title">Selected work<br /><span>and the whole archive.</span></h2></div>
+      <div class="archive-controls"><div class="filter-list" id="filter-list" role="group" aria-label="Project technology filters"></div></div>
+      <div class="project-list" id="project-list">
+        {% for project in portfolio.projects %}
+        <article class="project-entry{% if loop.index0 == 0 %} project-entry--lead{% endif %}" data-category="{{ project.technologies[0] }}" data-title="{{ project.title }}">
+          <div class="project-number" aria-label="Project {{ "%02d"|format(loop.index) }}">{{ "%02d"|format(loop.index) }}</div>
+          <div class="project-body">
+            <div class="project-heading-row"><h3>{{ project.title }}</h3><span class="project-date">{{ project.dates }}</span></div>
+            <p class="project-description">{{ project.description }}</p>
+            <ul class="technology-list" aria-label="Technologies used for {{ project.title }}">{% for t in project.technologies %}<li>{{ t }}</li>{% endfor %}</ul>
+            <div class="language-meter-slot" data-repo="{% for link in project.links %}{% if link.href.startswith('https://github.com/') %}{{ link.href }}{% endif %}{% endfor %}"><p class="language-meter-state" role="status">Reading GitHub languages…</p></div>
+            <div class="project-links" aria-label="{{ project.title }} links">{% for link in project.links %}<a href="{{ link.href }}" target="_blank" rel="noreferrer">{{ link.type }}</a>{% endfor %}</div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="notes-section section-block" id="notes" aria-labelledby="notes-title">
+      <div class="section-title"><h2 id="notes-title">Field notes</h2></div>
+      <blockquote class="working-principle"><p>“{{ field_notes.quote }}”</p><cite>Working principle</cite></blockquote>
+      <div class="field-notes-layout">
+        <div class="technical-notes">
+          {% for point in field_notes.points %}{% if point.title != "Fuck You, Human Rights Violator" %}
+          <article class="technical-note"><span class="note-index">{{ "%02d"|format(loop.index) }}</span><div><h3>{{ point.title }}</h3><p>{{ point.description }}</p></div></article>
+          {% endif %}{% endfor %}
+        </div>
+        {% for point in field_notes.points %}{% if point.title == "Fuck You, Human Rights Violator" %}
+        <article class="political-note" aria-labelledby="political-note-title"><span class="political-note-index">{{ "%02d"|format(loop.index) }}</span><div><h3 id="political-note-title">{{ point.title }}</h3><p>{{ point.description }}</p></div></article>
+        {% endif %}{% endfor %}
+      </div>
+    </section>
+
+    <section class="closing-section" aria-label="Closing note">
+      <p class="eyebrow">Still building / still paying attention</p>
+      <h2>Keep digging.<br /><span>There is more in here.</span></h2>
+      <a class="button button-inverse" href="{{ portfolio.contact.social.GitHub.url }}" target="_blank" rel="noreferrer">Find me on GitHub</a>
+    </section>
+  </main>
+
+  <footer class="site-footer page-wrap">
+    <div class="footer-identity"><a class="site-mark" href="#top">{{ portfolio.name }}</a></div>
+    <nav class="social-links" aria-label="Social links">
+      <a href="{{ portfolio.contact.social.GitHub.url }}" target="_blank" rel="noreferrer">GitHub</a>
+      <a href="{{ portfolio.contact.social.Discord.url }}" target="_blank" rel="noreferrer">Discord</a>
+      <a href="{{ portfolio.contact.social.Instagram.url }}" target="_blank" rel="noreferrer">Instagram</a>
+    </nav>
+    <p class="copyright">© {{ year }} {{ portfolio.name }}</p>
+  </footer>
+</div>

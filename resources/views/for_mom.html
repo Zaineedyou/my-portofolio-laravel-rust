@@ -1,0 +1,44 @@
+<main class="mom-page" id="mom-page" hidden>
+  <div class="mom-page-inner">
+    <a class="mom-back-link" href="#top"><span aria-hidden="true">←</span> Back to the portfolio</a>
+    <section class="mom-hero" aria-labelledby="mom-title">
+      <div class="mom-intro">
+        <p class="eyebrow">A song and a letter</p>
+        <h1 id="mom-title">For <span>Mom.</span></h1>
+        <p class="mom-lead">A place for the love I carry, and the words I still want you to hear.</p>
+      </div>
+      <section class="mom-player" aria-label="Music player">
+        <div class="mom-lyrics-stage" id="lyrics-stage" role="group" data-playing="false" aria-label="Lirik Number One For Me yang tersinkron dengan lagu">
+          <div class="mom-lyrics-topline" aria-hidden="true"><span>FOR MOM / NUMBER ONE FOR ME</span></div>
+          <div class="mom-lyrics-center" id="lyrics-center"></div>
+          <div class="mom-lyrics-progress" aria-hidden="true"><span id="lyrics-progress"></span></div>
+          <p class="mom-sr-only" id="lyrics-sr" aria-live="polite" aria-atomic="true">The song is about to begin.</p>
+        </div>
+        <div class="mom-player-info">
+          <div class="mom-track-heading">
+            <div><h2>Number One For Me</h2><p class="mom-track-artist">Maher Zain</p></div>
+            <button class="mom-play-button" id="mom-play" type="button" aria-label="Play Number One For Me" aria-pressed="false">Play</button>
+          </div>
+          <div class="mom-seek-row">
+            <span class="mom-time" id="mom-current">0:00</span>
+            <input class="mom-seek" id="mom-seek" type="range" min="0" max="1" step="0.1" value="0" disabled aria-label="Track position" />
+            <span class="mom-time" id="mom-duration">0:00</span>
+          </div>
+          <p class="mom-audio-status" id="mom-error" role="status" aria-live="polite" hidden></p>
+          <audio id="mom-audio" class="mom-audio" preload="metadata" aria-label="Number One For Me by Maher Zain">
+            <source src="/audio/Number%20One%20For%20Me-Maher%20Zain.ogg" type="audio/ogg; codecs=opus" />
+          </audio>
+        </div>
+      </section>
+    </section>
+    <section class="mom-letter" aria-labelledby="mom-letter-title">
+      <div class="mom-letter-heading"><p class="eyebrow">A letter in verse</p><h2 id="mom-letter-title">Words I<br /><span>keep.</span></h2></div>
+      <blockquote class="mom-poem">
+        <p>An echo carved in time, a light that never fades—<br />The universe feels empty in the quiet of your shade.<br />Forgive my careless youth, the days I could not see<br />How every gentle breath you took was poured directly into me.</p>
+        <p>If I could reach across the veil to hold your tender hand,<br />I’d spend each fleeting moment making sure you understand:<br />I will carry every smile you gave, though tears now fill the space,<br />For no one in this hollow world could ever take your place.</p>
+        <p>I try to love with half the grace you gave without a sound,<br />To live the warmth you left behind, though you are nowhere bound.<br />Only Heaven measures now the depth of what you mean,<br />In every single thing I build to honor what has been.</p>
+      </blockquote>
+    </section>
+    <footer class="mom-footer"><a class="mom-back-link" href="#top">Kembali ke portofolio</a><span>{{ year }} / Halaman untuk Ibu</span></footer>
+  </div>
+</main>

@@ -4,29 +4,25 @@ A personal software portfolio showing projects, field notes, and the Android-bas
 
 ## Stack
 
-[Laravel Rust](https://laravel.com/rust) serves the app as a Rust backend with Inertia, while React + TypeScript + Vite build the frontend. The existing visual treatment, animated lyric player, and self-hosted Claudia fonts are preserved.
+[Laravel Rust](https://laravel.com/rust) serves the full application. Portfolio content, templates, and page rendering are handled in Rust with MiniJinja views; CSS and a small vanilla JS file provide the existing visual treatment and interactive behavior.
 
 ## Run locally
 
-You'll need Rust, Node.js, and the Laravel CLI.
+You'll need Rust.
 
 ```bash
-npm install
-cp .env.example .env
-laravel key:generate
-npm run dev
+cargo run
 ```
 
-The Vite dev server and Rust backend run together through `npm run dev`.
+Open the address printed by the Laravel Rust server.
 
 ## Production build
 
 ```bash
-npm run build
 cargo build --release
 ./target/release/my-portofolio
 ```
 
 ## Content source
 
-Portfolio content is provided by the Laravel Rust Inertia handler in `src/http/handlers/portfolio.rs` and rendered by `resources/js/pages/Portfolio.tsx`. Field notes and project data remain the same content.
+Portfolio content lives in Rust under `src/data/`. Templates live in `resources/views/`, styles in `resources/css/app.css`, and client behavior in `resources/js/app.js`.

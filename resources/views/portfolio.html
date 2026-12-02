@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f4ed" />
+    <meta name="description" content="Zaineedyou's personal software archive, project work, and field notes." />
+    <title>Zaineedyou | Software, Archive, and Field Notes</title>
+    <style>{{ css|safe }}</style>
+  </head>
+  <body>
+    <div class="portfolio-shell">
+      <div id="boot" role="status" aria-live="polite" aria-label="Memuat {{ portfolio.name }}">
+        <div class="boot-card">
+          <svg class="boot-swoosh" viewBox="0 0 500 300" fill="none" aria-hidden="true" preserveAspectRatio="none">
+            <path d="M-30 240C150 150 330 230 540 110" stroke="currentColor" strokeWidth="40" strokeLinecap="round" />
+          </svg>
+          <div class="boot-mark">{{ portfolio.name }}</div>
+          <div class="boot-bar" aria-hidden="true"><i id="boot-progress"></i></div>
+          <div class="boot-pct" id="boot-pct" aria-hidden="true">Memuat 0%</div>
+        </div>
+      </div>
+      <div class="portfolio-content" id="portfolio-content">
+        {% include "home.html" %}
+        {% include "for_mom.html" %}
+      </div>
+    </div>
+    <script>window.__PORTFOLIO__={{ portfolio_json|safe }};window.__FIELD_NOTES__={{ field_notes_json|safe }};window.__LYRICS__={{ lyrics_json|safe }};</script>
+    <script>{{ js|safe }}</script>
+  </body>
+</html>
